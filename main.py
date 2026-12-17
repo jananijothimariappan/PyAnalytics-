@@ -60,11 +60,14 @@ while True:
 
     choice = input("\nEnter your choice (1-5): ")
 
+    
     if choice == "1":
-        print("\nAll Expenses:")
-        for expense in data:
-            print(expense)
+        print("\n{:<12} {:<15} {:>10}".format(
+            "CATEGORY", "DESCRIPTION", "AMOUNT"
+        ))
 
+        for expense in data:
+            print(f"{expense['category']:<12} {expense['description']:<15} {expense['amount']:>10.2f}")
     elif choice == "2":
         print("Total expenses:", total_spent(data))
 
