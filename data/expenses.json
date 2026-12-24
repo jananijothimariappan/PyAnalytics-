@@ -1,0 +1,92 @@
+[
+    {
+        "date": "2026-12-01",
+        "category": "Food",
+        "description": "Lunch",
+        "amount": 150.0
+    },
+    {
+        "date": "2026-12-02",
+        "category": "Travel",
+        "description": "Bus",
+        "amount": 40.0
+    },
+    {
+        "date": "2026-12-03",
+        "category": "Shopping",
+        "description": "Notebook",
+        "amount": 100.0
+    },
+    {
+        "date": "2026-12-04",
+        "category": "Food",
+        "description": "Dinner",
+        "amount": 250.0
+    },
+    {
+        "date": "2026-12-05",
+        "category": "Travel",
+        "description": "Train",
+        "amount": 120.0
+    },
+    {
+        "date": "2026-12-06",
+        "category": "Education",
+        "description": "Books",
+        "amount": 350.0
+    },
+    {
+        "date": "2026-12-07",
+        "category": "Food",
+        "description": "Breakfast",
+        "amount": 80.0
+    },
+    {
+        "date": "2026-12-08",
+        "category": "Travel",
+        "description": "Auto",
+        "amount": 90.0
+    },
+    {
+        "date": "2026-12-09",
+        "category": "Shopping",
+        "description": "Bag",
+        "amount": 500.0
+    },
+    {
+        "date": "2026-12-10",
+        "category": "Education",
+        "description": "Pen",
+        "amount": 30.0
+    },
+    {
+        "date": "2026-12-11",
+        "category": "Food",
+        "description": "Snacks",
+        "amount": 60.0
+    },
+    {
+        "date": "2026-12-12",
+        "category": "Travel",
+        "description": "Bus",
+        "amount": 40.0
+    },
+    {
+        "date": "2026-12-13",
+        "category": "Education",
+        "description": "Course",
+        "amount": 600.0
+    },
+    {
+        "date": "2026-12-14",
+        "category": "Food",
+        "description": "Lunch",
+        "amount": 180.0
+    },
+    {
+        "date": "2026-12-15",
+        "category": "Shopping",
+        "description": "Files",
+        "amount": 70.0
+    },
+]
