@@ -1,120 +1,127 @@
-from storage import load_expenses, save_expense, export_to_json
+
+import argparse
+import sys
+from datetime import datetime
+
 from tracker import Expense, ExpenseTracker
 
-FILE_PATH = "data/expenses.csv"
-JSON_FILE_PATH = "data/expenses.json"
 
-# Load expenses
-data, skipped_rows = load_expenses(FILE_PATH)
+def main():
 
-# Create tracker
-tracker = ExpenseTracker()
+    tracker = ExpenseTracker()
 
-for row in data:
-    expense = Expense(
-        row["category"],
-        row["description"],
-        row["amount"],
-        row["date"]
+    parser = argparse.ArgumentParser(
+        description="PyAnalytics Expense Tracker"
     )
-    tracker.add_expense(expense)
 
-print("Skipped invalid rows:", skipped_rows)
+    subparsers = parser.add_subparsers(
+        dest="command",
+        required=True
+    )
 
+    # Import command
+    import_parser = subparsers.add_parser(
+        "import",
+        help="Import expenses from a CSV file"
+    )
 
-def show_menu():
-    print("\n===== EXPENSE TRACKER =====")
-    print("1. Show all expenses")
-    print("2. Show total expenses")
-    print("3. Show category-wise expenses")
-    print("4. Show biggest expense")
-    print("5. Add new expense")
-    print("6. Search expenses")
-    print("7. Export expenses to JSON")
-    print("8. Exit")
+    import_parser.add_argument("path")
 
+    # Summary command
+    summary_parser = subparsers.add_parser(
+        "summary",
+        help="Display expense summary"
+    )
 
-while True:
-    show_menu()
+    summary_parser.add_argument(
+        "--month",
+        help="Filter expenses by month (YYYY-MM)"
+    )
 
-    choice = input("\nEnter your choice (1-8): ")
+    # Add command
+    add_parser = subparsers.add_parser(
+        "add",
+        help="Add a new expense"
+    )
 
-    if choice == "1":
-        print("\n{:<12} {:<15} {:>10}".format(
-            "CATEGORY", "DESCRIPTION", "AMOUNT"
-        ))
+    add_parser.add_argument("--date", default=datetime.today().strftime("%Y-%m-%d"))
+    add_parser.add_argument("--category", required=True)
+    add_parser.add_argument("--description", required=True)
+    add_parser.add_argument("--amount", type=float, required=True)
 
-        for expense in tracker.expenses:
-            print(
-                f"{expense.category:<12} "
-                f"{expense.description:<15} "
-                f"{expense.amount:>10.2f}"
+    args = parser.parse_args()
+
+    try:
+
+        if args.command == "import":
+
+            imported, skipped = tracker.import_csv(args.path)
+
+            print(f"Successfully imported: {imported}")
+            print(f"Skipped rows: {skipped}")
+
+        elif args.command == "summary":
+
+            if args.month:
+                try:
+                    datetime.strptime(args.month, "%Y-%m")
+                except ValueError:
+                    raise ValueError(
+                        "Month must be in YYYY-MM format."
+                    )
+
+            totals = tracker.get_category_totals(args.month)
+
+            if not totals:
+                print("No expenses found.")
+                return
+
+            print("\nExpense Summary")
+            print("-" * 40)
+
+            grand_total = 0
+
+            for category, total in totals:
+                print(f"{category}: Rs.{total:.2f}")
+                grand_total += total
+
+            print("-" * 40)
+            print(f"Total Expenses: Rs.{grand_total:.2f}")
+
+            biggest = tracker.get_biggest_expense()
+
+            if biggest:
+                print(
+                    f"\nBiggest Expense: {biggest.description} "
+                    f"(Rs.{biggest.amount:.2f})"
+                )
+
+        elif args.command == "add":
+
+            if args.amount <= 0:
+                raise ValueError("Amount must be greater than zero.")
+
+            expense = Expense(
+                args.date,
+                args.category,
+                args.description,
+                args.amount
             )
 
-    elif choice == "2":
-        print("Total expenses:", tracker.get_total())
+            if tracker.add_expense(expense):
+                print("Expense added successfully!")
+            else:
+                print("This expense already exists.")
 
-    elif choice == "3":
-        category_data = tracker.get_category_totals()
+    except FileNotFoundError as error:
+        print(f"Error: {error}")
 
-        for category, amount in category_data.items():
-            print(category, ":", amount)
+    except (ValueError, TypeError) as error:
+        print(f"Error: {error}")
 
-    elif choice == "4":
-        biggest = tracker.get_biggest_expense()
+    except Exception as error:
+        print(f"Unexpected error: {error}")
 
-        if biggest:
-            print("Category:", biggest.category)
-            print("Description:", biggest.description)
-            print("Amount:", biggest.amount)
-        else:
-            print("No expenses available.")
 
-    elif choice == "5":
-        date = input("Enter date: ")
-        category = input("Enter category: ")
-        description = input("Enter description: ")
-
-        try:
-            amount = float(input("Enter amount: "))
-
-            expense = Expense(category, description, amount, date)
-
-            tracker.add_expense(expense)
-            save_expense(FILE_PATH, expense)
-
-            print("Expense added successfully!")
-
-        except ValueError:
-            print("Invalid amount. Please enter a number.")
-
-    elif choice == "6":
-        keyword = input("Enter description to search: ")
-
-        results = tracker.search_expenses(keyword)
-
-        if results:
-            print("\nSearch Results:")
-
-            for expense in results:
-                print(
-                    expense.category,
-                    "|", expense.description,
-                    "|", expense.amount
-                )
-        else:
-            print("No matching expenses found.")
-
-    elif choice == "7":
-        export_to_json(
-            JSON_FILE_PATH,
-            [expense.__dict__ for expense in tracker.expenses]
-        )
-        print("Expenses exported to JSON successfully.")
-
-    elif choice == "8":
-        print("Exiting the program.")
-        break
-
-    else:
-        print("Invalid choice. Please enter a number between 1 and 8.")
+if __name__ == "__main__":
+    main()

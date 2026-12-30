@@ -1,39 +1,52 @@
+
+import db
+
+
 class Expense:
-    def __init__(self, category, description, amount, date):
+    def __init__(self, date, category, description, amount):
         self.date = date
         self.category = category
         self.description = description
-        self.amount = amount
+        self.amount = float(amount)
 
     def __str__(self):
-        return f"Expense(date='{self.date}', category='{self.category}', description='{self.description}', amount={self.amount})"
-expense1 = Expense("Food", "Lunch", 150, "2026-12-23")
-print(expense1)
+        return (
+            f"{self.date} | {self.category} | "
+            f"{self.description} | Rs.{self.amount:.2f}"
+        )
+
+
 class ExpenseTracker:
+
     def __init__(self):
-        self.expenses = []
+        db.create_table()
+
     def add_expense(self, expense):
-        self.expenses.append(expense)
-    def get_total(self):
-        return sum(expense.amount for expense in self.expenses)
-    def get_category_totals(self):
-        category_totals = {}
+        return db.add_expense(
+            expense.date,
+            expense.category,
+            expense.description,
+            expense.amount
+        )
 
-        for expense in self.expenses:
-            category = expense.category
-            category_totals[category] = category_totals.get(category, 0) + expense.amount
+    def get_all_expenses(self):
+        rows = db.get_all()
 
-        return category_totals
+        return [
+            Expense(date, category, description, amount)
+            for expense_id, date, category, description, amount in rows
+        ]
+
+    def get_category_totals(self, month=None):
+        return db.totals_by_category(month)
+
     def get_biggest_expense(self):
-        if not self.expenses:
+        expenses = self.get_all_expenses()
+
+        if not expenses:
             return None
-        return max(self.expenses, key=lambda expense: expense.amount)
-    def search_expenses(self, keyword):
-        results = []
 
-        for expense in self.expenses:
-            if keyword.lower() in expense.description.lower():
-                results.append(expense)
+        return max(expenses, key=lambda expense: expense.amount)
 
-        return results
-    
+    def import_csv(self, path):
+        return db.import_csv(path)
